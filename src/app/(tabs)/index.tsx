@@ -6,8 +6,10 @@ import { AnimatedIcon } from '@/components/animated-icon';
 import { HintRow } from '@/components/hint-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Button } from "@/components/ui/Button";
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useSession } from "@/hooks/use-session";
 
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
@@ -29,6 +31,8 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
+  const { session, signOut } = useSession();
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
@@ -39,6 +43,11 @@ export default function HomeScreen() {
           </ThemedText>
         </ThemedView>
 
+        <ThemedView type="backgroundElement" style={styles.sessionCard}>
+          <ThemedText>Logget ind som {session?.user.user_name}</ThemedText>
+          <Button onPress={signOut}>Log ud</Button>
+        </ThemedView>
+
         <ThemedText type="code" style={styles.code}>
           get started
         </ThemedText>
@@ -46,7 +55,7 @@ export default function HomeScreen() {
         <ThemedView type="backgroundElement" style={styles.stepContainer}>
           <HintRow
             title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+            hint={<ThemedText type="code">src/app/(tabs)/index.tsx</ThemedText>}
           />
           <HintRow title="Dev tools" hint={getDevMenuHint()} />
           <HintRow
@@ -87,6 +96,12 @@ const styles = StyleSheet.create({
   },
   code: {
     textTransform: 'uppercase',
+  },
+  sessionCard: {
+    gap: Spacing.three,
+    alignSelf: "stretch",
+    padding: Spacing.three,
+    borderRadius: Spacing.four,
   },
   stepContainer: {
     gap: Spacing.three,

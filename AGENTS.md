@@ -44,8 +44,11 @@ relevant [code examples](docs/code-examples.md).
 ## Code and components
 
 - Use explicit prop types; avoid `any` and assertions that hide type errors.
-- Use English identifiers, PascalCase components and kebab-case filenames.
-  Avoid unrelated renaming of existing files.
+- Use English identifiers and PascalCase components. Name a component's file
+  after the component it exports, in PascalCase: `InputField.tsx`,
+  `LoginForm.tsx`. Use kebab-case for other files (hooks, `src/lib/`,
+  `src/types/`), and lowercase route names in `src/app/`, since they become URLs.
+  Avoid unrelated renaming of existing files, such as the starter's `themed-text.tsx`.
 - Name hooks `useSomething`, in files such as `use-movies.ts`.
 - Use named exports with `export function`; follow Expo Router's required
   default exports for screens and layouts.
