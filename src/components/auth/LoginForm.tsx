@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { InputField } from "@/components/ui/InputField";
 import { Spacing } from "@/constants/theme";
+import { validateEmail } from "@/lib/validation";
 import type { LoginInput } from "@/types/auth";
 
 type LoginFormProps = {
@@ -17,13 +18,11 @@ type FieldName = "email" | "password";
 
 type FieldErrors = Partial<Record<FieldName, string>>;
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 // Same rules and messages as si-web's login form, so the backend's LoginDto
 // (IsEmail, IsNotEmpty) only rejects what slips past these checks
 function validateField(name: FieldName, value: string): string {
   if (name === "email") {
-    return emailPattern.test(value.trim()) ? "" : "Indtast en gyldig e-mailadresse";
+    return validateEmail(value);
   }
 
   return value ? "" : "Indtast din adgangskode";
