@@ -14,6 +14,14 @@ export const Colors = {
     backgroundElement: '#F0F0F3',
     backgroundSelected: '#E0E1E6',
     textSecondary: '#60646C',
+    // SeenIt brand colors, same values as si-web's globals.css
+    primary: "#5046E5",
+    onPrimary: "#ffffff",
+    border: "#5B6073",
+    inputBackground: "#ffffff",
+    danger: "#B32318",
+    dangerBackground: "#FEECEA",
+    dangerText: "#591E10",
   },
   dark: {
     text: '#ffffff',
@@ -21,6 +29,13 @@ export const Colors = {
     backgroundElement: '#212225',
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
+    primary: "#5046E5",
+    onPrimary: "#ffffff",
+    border: "#B0B4BA",
+    inputBackground: "#212225",
+    danger: "#FF8A80",
+    dangerBackground: "#3B1512",
+    dangerText: "#FFDAD5",
   },
 } as const;
 

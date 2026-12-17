@@ -81,7 +81,7 @@ Receive data through props. Reuse existing theme helpers and components.
 Keep API requests outside the card. `MovieCardProps` belongs in this file.
 
 ```tsx
-// src/components/movies/movie-card.tsx
+// src/components/movies/MovieCard.tsx
 
 import { Image } from "expo-image";
 import { Link } from "expo-router";
@@ -152,7 +152,7 @@ Use the existing card instead of duplicating it. `FlatList` handles a longer
 collection, stable keys and the empty state. The screen owner supplies the movies.
 
 ```tsx
-// src/components/movies/movie-list.tsx
+// src/components/movies/MovieList.tsx
 
 import { FlatList, StyleSheet } from "react-native";
 
@@ -160,7 +160,7 @@ import { ThemedText } from "@/components/themed-text";
 import { Spacing } from "@/constants/theme";
 import type { Movie } from "@/types/movie";
 
-import { MovieCard } from "./movie-card";
+import { MovieCard } from "./MovieCard";
 
 type MovieListProps = {
   movies: Movie[];
