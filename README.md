@@ -54,3 +54,10 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Team development standards
+
+See [AGENTS.md](AGENTS.md) for the shared user-app rules and workflow. Read the
+relevant [code examples](docs/code-examples.md) before changing components,
+types or screen composition. Codex reads `AGENTS.md`; Claude Code uses the
+import in `CLAUDE.md`.
