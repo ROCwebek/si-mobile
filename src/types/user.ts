@@ -6,3 +6,17 @@ export type User = {
   created_at: string;
   verified_at: string | null;
 };
+
+export type CreateUserInput = {
+  // 2 to 20 characters
+  user_name: string;
+  user_email: string;
+  // At least 8 characters
+  user_password: string;
+};
+
+// Send one or both fields. The password can't be changed here.
+export type UpdateProfileInput = {
+  user_name?: string;
+  user_email?: string;
+};
