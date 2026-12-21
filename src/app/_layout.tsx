@@ -28,6 +28,10 @@ function RootNavigator() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={isSignedIn}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="movies/[movieId]"
+            options={{ headerShown: true, title: "Film" }}
+          />
         </Stack.Protected>
 
         <Stack.Protected guard={!isSignedIn}>
