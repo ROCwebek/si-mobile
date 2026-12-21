@@ -17,6 +17,8 @@ export const Colors = {
     // SeenIt brand colors, same values as si-web's globals.css
     primary: "#5046E5",
     onPrimary: "#ffffff",
+    // Text links. In dark mode a lighter shade, since #5046E5 is hard to read on black
+    link: "#5046E5",
     border: "#5B6073",
     inputBackground: "#ffffff",
     danger: "#B32318",
@@ -31,6 +33,7 @@ export const Colors = {
     textSecondary: '#B0B4BA',
     primary: "#5046E5",
     onPrimary: "#ffffff",
+    link: "#A5A0F5",
     border: "#B0B4BA",
     inputBackground: "#212225",
     danger: "#FF8A80",

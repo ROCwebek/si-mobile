@@ -14,3 +14,10 @@ export type LoginResponse = {
   access_token: string;
   user: SessionUser;
 };
+
+export type ResetPasswordInput = {
+  email: string;
+  // The 6-digit code from the email
+  code: string;
+  password: string;
+};

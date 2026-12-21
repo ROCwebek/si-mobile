@@ -1,60 +1,28 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Link, useLocalSearchParams } from "expo-router";
 
+import { AuthScreen } from "@/components/auth/AuthScreen";
 import { LoginForm } from "@/components/auth/LoginForm";
-import { ThemedText } from "@/components/themed-text";
-import { MaxContentWidth, Spacing } from "@/constants/theme";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
 import { useSession } from "@/hooks/use-session";
-import { useTheme } from "@/hooks/use-theme";
 
-// Full-screen route without header or tabs, so it owns all four safe-area edges.
-// After a successful login, Stack.Protected in _layout.tsx leaves this screen.
+// After a successful login, Stack.Protected in _layout.tsx leaves this screen
 export default function LoginScreen() {
-  const theme = useTheme();
   const { signIn } = useSession();
+  // Set by reset-password.tsx when it sends the user back here
+  const { passwordReset } = useLocalSearchParams<{ passwordReset?: string }>();
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: theme.background }]}>
-      <KeyboardAvoidingView
-        style={styles.screen}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-        >
-          <ThemedText style={[styles.brand, { color: theme.primary }]}>
-            SeenIt
-          </ThemedText>
-          <ThemedText role="heading" style={styles.heading}>
-            Log ind
-          </ThemedText>
-          <LoginForm onSubmit={signIn} />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+    <AuthScreen title="Log ind">
+      {passwordReset === "success" && (
+        <Notice>Din adgangskode er ændret. Log ind med den nye adgangskode.</Notice>
+      )}
+
+      <LoginForm onSubmit={signIn} />
+
+      <Link href="/forgot-password" asChild>
+        <Button variant="link">Glemt adgangskode?</Button>
+      </Link>
+    </AuthScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  content: {
-    gap: Spacing.four,
-    padding: Spacing.four,
-    width: "100%",
-    maxWidth: MaxContentWidth,
-    alignSelf: "center",
-  },
-  brand: {
-    fontSize: 28,
-    lineHeight: 36,
-    fontWeight: 700,
-  },
-  heading: {
-    fontSize: 36,
-    lineHeight: 44,
-    fontWeight: 700,
-  },
-});

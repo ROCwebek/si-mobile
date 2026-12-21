@@ -1,4 +1,4 @@
-import { login } from "@/lib/api/auth";
+import { login, requestPasswordReset, resetPassword } from "@/lib/api/auth";
 
 // A fake fetch, so the tests never reach a real server
 const fetchMock = jest.spyOn(globalThis, "fetch");
@@ -79,9 +79,83 @@ test("returns a connection error when the server can't be reached", async () => 
   });
 });
 
+// On a phone, Expo's fetch rejects with its own FetchError, which is neither a
+// TypeError nor named AbortError
+test("returns a connection error when Expo's fetch times out", async () => {
+  fetchMock.mockRejectedValue(
+    new Error("fetch failed: Fetch request has been canceled"),
+  );
+
+  expect(await requestPasswordReset("navn@mail.dk")).toEqual({
+    ok: false,
+    error: "Kunne ikke få forbindelse til serveren. Prøv igen.",
+  });
+});
+
 test("throws instead of hiding a missing EXPO_PUBLIC_API_URL", async () => {
   delete process.env.EXPO_PUBLIC_API_URL;
 
   await expect(login(input)).rejects.toThrow("EXPO_PUBLIC_API_URL is not configured");
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("returns the backend's message when the email isn't verified (403)", async () => {
+  fetchMock.mockResolvedValue(
+    jsonResponse(403, {
+      message: "Bekræft din e-mail, før du logger ind",
+      statusCode: 403,
+    }),
+  );
+
+  expect(await login(input)).toEqual({
+    ok: false,
+    error: "Bekræft din e-mail, før du logger ind",
+  });
+});
+
+test("returns a Danish message when the backend rate limits (429)", async () => {
+  fetchMock.mockResolvedValue(
+    jsonResponse(429, { message: "ThrottlerException: Too Many Requests", statusCode: 429 }),
+  );
+
+  expect(await login(input)).toEqual({
+    ok: false,
+    error: "For mange forsøg. Vent lidt, og prøv igen.",
+  });
+});
+
+test("requests a reset code at /api/auth/forgot-password", async () => {
+  fetchMock.mockResolvedValue(
+    jsonResponse(200, { message: "Hvis e-mailen har en konto, har vi sendt en kode." }),
+  );
+
+  expect(await requestPasswordReset("navn@mail.dk")).toEqual({ ok: true });
+  expect(fetchMock).toHaveBeenCalledWith(
+    "https://api.example.test/api/auth/forgot-password",
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ email: "navn@mail.dk" }),
+    }),
+  );
+});
+
+test("resets the password with the code (204)", async () => {
+  fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+  const resetInput = { email: "navn@mail.dk", code: "123456", password: "nykode1234" };
+
+  expect(await resetPassword(resetInput)).toEqual({ ok: true });
+  expect(fetchMock).toHaveBeenCalledWith(
+    "https://api.example.test/api/auth/reset-password",
+    expect.objectContaining({ body: JSON.stringify(resetInput) }),
+  );
+});
+
+test("returns the backend's message for a wrong or expired code (400)", async () => {
+  fetchMock.mockResolvedValue(
+    jsonResponse(400, { message: "Koden er forkert eller udløbet", statusCode: 400 }),
+  );
+
+  expect(
+    await resetPassword({ email: "navn@mail.dk", code: "000000", password: "nykode1234" }),
+  ).toEqual({ ok: false, error: "Koden er forkert eller udløbet" });
 });
