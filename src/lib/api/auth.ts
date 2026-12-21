@@ -4,7 +4,7 @@ import type {
   ResetPasswordInput,
 } from "@/types/auth";
 
-import { apiFetch } from "./client";
+import { apiFetch, ConnectionError } from "./client";
 
 type ErrorResponse = {
   message: string | string[];
@@ -29,13 +29,8 @@ async function postJson(endpoint: string, body: unknown): Promise<Response | nul
       body: JSON.stringify(body),
     });
   } catch (error) {
-    // fetch rejects with a TypeError when the server can't be reached (no
-    // network, wrong address, backend not running) and an AbortError on timeout.
-    // Anything else, e.g. a missing EXPO_PUBLIC_API_URL, is a bug to show as is.
-    if (
-      error instanceof TypeError ||
-      (error instanceof Error && error.name === "AbortError")
-    ) {
+    // Anything else, e.g. a missing EXPO_PUBLIC_API_URL, is a bug to show as is
+    if (error instanceof ConnectionError) {
       return null;
     }
 

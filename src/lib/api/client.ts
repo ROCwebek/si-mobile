@@ -10,6 +10,14 @@ export class ApiError extends Error {
   }
 }
 
+// The backend never answered: no network, wrong address, not running or timeout
+export class ConnectionError extends Error {
+  constructor(cause: unknown) {
+    super("Could not reach the backend.", { cause });
+    this.name = "ConnectionError";
+  }
+}
+
 export function getApiUrl(endpoint: string): string {
   // Expo only inlines EXPO_PUBLIC_ variables read as process.env.NAME
   const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
@@ -29,14 +37,20 @@ export async function apiFetch(
   endpoint: string,
   init: RequestInit = {},
 ): Promise<Response> {
+  // Outside the try, so a missing EXPO_PUBLIC_API_URL isn't a ConnectionError
+  const url = getApiUrl(endpoint);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), requestTimeoutMs);
 
   try {
-    return await fetch(getApiUrl(endpoint), {
+    return await fetch(url, {
       ...init,
       signal: controller.signal,
     });
+  } catch (error) {
+    // The error type differs between Expo's fetch and the browser's, so don't
+    // check for it: fetch only rejects when there is no response
+    throw new ConnectionError(error);
   } finally {
     clearTimeout(timeout);
   }

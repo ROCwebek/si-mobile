@@ -79,6 +79,19 @@ test("returns a connection error when the server can't be reached", async () => 
   });
 });
 
+// On a phone, Expo's fetch rejects with its own FetchError, which is neither a
+// TypeError nor named AbortError
+test("returns a connection error when Expo's fetch times out", async () => {
+  fetchMock.mockRejectedValue(
+    new Error("fetch failed: Fetch request has been canceled"),
+  );
+
+  expect(await requestPasswordReset("navn@mail.dk")).toEqual({
+    ok: false,
+    error: "Kunne ikke få forbindelse til serveren. Prøv igen.",
+  });
+});
+
 test("throws instead of hiding a missing EXPO_PUBLIC_API_URL", async () => {
   delete process.env.EXPO_PUBLIC_API_URL;
 
