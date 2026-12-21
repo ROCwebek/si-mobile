@@ -47,6 +47,8 @@ type Variant = keyof typeof containerStyles;
 type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   children: string;
   variant?: Variant;
+  compact?: boolean;
+  selected?: boolean;
   // Shows the button as busy and blocks presses while a request is running
   isLoading?: boolean;
 };
@@ -54,6 +56,8 @@ type ButtonProps = Omit<PressableProps, "children" | "style"> & {
 export function Button({
   children,
   variant = "primary",
+  compact = false,
+  selected,
   isLoading = false,
   disabled,
   ...props
@@ -65,7 +69,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled, busy: isLoading }}
+      accessibilityState={{ disabled: isDisabled, busy: isLoading, selected }}
       disabled={isDisabled}
       {...props}
       // After props, because <Link asChild> passes an empty style that would
@@ -73,8 +77,12 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         containerStyles[variant],
+        compact && styles.compact,
         isPrimary && { backgroundColor: theme.primary },
         variant === "secondary" && { borderColor: theme.link },
+        variant === "secondary" && selected && {
+          backgroundColor: theme.primaryBackground,
+        },
         pressed && styles.pressed,
         isDisabled && styles.disabled,
       ]}
@@ -82,6 +90,7 @@ export function Button({
       <Text
         style={[
           labelStyles[variant],
+          compact && styles.compactLabel,
           { color: isPrimary ? theme.onPrimary : theme.link },
         ]}
       >
@@ -92,6 +101,13 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
+  compact: {
+    paddingHorizontal: Spacing.two,
+  },
+  compactLabel: {
+    fontSize: 16,
+    textAlign: "center",
+  },
   button: {
     alignItems: "center",
     justifyContent: "center",

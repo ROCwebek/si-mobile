@@ -13,6 +13,8 @@ function jsonResponse(status: number, body: unknown): Response {
 }
 
 const movie: Movie = {
+  average_rating: 4.5,
+  review_count: 2,
   movie_pk: "11111111-1111-4111-8111-111111111111",
   title: "Blade Runner",
   release_year: 1982,
@@ -88,6 +90,19 @@ test("gets one movie from /api/movies/:movieId", async () => {
     `https://api.example.test/api/movies/${movie.movie_pk}`,
     expect.anything(),
   );
+});
+
+test("retries a dropped movie request once", async () => {
+  fetchMock.mockRejectedValueOnce(new TypeError("Network request failed"))
+    .mockResolvedValueOnce(jsonResponse(200, movie));
+  expect(await getMovie(movie.movie_pk)).toEqual(movie);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+test("stops after the second failed connection", async () => {
+  fetchMock.mockRejectedValue(new TypeError("Network request failed"));
+  await expect(getMovie(movie.movie_pk)).rejects.toBeInstanceOf(ConnectionError);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
 test("throws an ApiError with status 404 when the movie doesn't exist", async () => {
