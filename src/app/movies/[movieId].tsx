@@ -15,6 +15,7 @@ import { Spacing } from "@/constants/theme";
 import { useMovieReviews } from "@/hooks/use-movie-reviews";
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
+import { useWatchlist } from "@/hooks/use-watchlist";
 import { ApiError, ConnectionError } from "@/lib/api/client";
 import { getMovie } from "@/lib/api/movies";
 import type { Movie } from "@/types/movie";
@@ -119,6 +120,7 @@ function MovieDetails({ movie, refreshMovie }: MovieDetailsProps) {
   const theme = useTheme();
   const { session } = useSession();
   const { state, reload } = useMovieReviews(movie.movie_pk);
+  const watchlist = useWatchlist(movie.movie_pk, session?.accessToken);
   const [showModal, setShowModal] = useState(false);
   const myReview = state.status === "success"
     ? state.reviews.find((review) => review.user_pk === session?.user.user_pk)
@@ -126,6 +128,8 @@ function MovieDetails({ movie, refreshMovie }: MovieDetailsProps) {
 
   function refreshReviews() {
     setShowModal(false);
+    // Creating a review removes the film from the watchlist on the server.
+    if (!myReview) watchlist.reload();
     reload();
     refreshMovie();
   }
@@ -171,6 +175,7 @@ function MovieDetails({ movie, refreshMovie }: MovieDetailsProps) {
           </ThemedText>
         )}
         <MovieActions
+          watchlist={watchlist}
           hasReview={Boolean(myReview)}
           onRate={session && state.status === "success" ? () => setShowModal(true) : undefined}
         />

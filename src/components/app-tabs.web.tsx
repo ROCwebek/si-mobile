@@ -25,6 +25,9 @@ export default function AppTabs() {
           <TabTrigger name="home" href="/" asChild>
             <TabButton>Home</TabButton>
           </TabTrigger>
+          <TabTrigger name="watchlist" href="/watchlist" asChild>
+            <TabButton>Watchlist</TabButton>
+          </TabTrigger>
           <TabTrigger name="explore" href="/explore" asChild>
             <TabButton>Explore</TabButton>
           </TabTrigger>
@@ -89,6 +92,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   innerContainer: {
+    flexWrap: "wrap",
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.five,
     borderRadius: Spacing.five,
