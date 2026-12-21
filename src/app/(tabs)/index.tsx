@@ -1,3 +1,4 @@
+import { useNavigation } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -29,6 +30,7 @@ function getErrorMessage(error: unknown): string {
 // Only reachable when signed in, see Stack.Protected in src/app/_layout.tsx
 export default function HomeScreen() {
   const theme = useTheme();
+  const navigation = useNavigation();
   const { signOut } = useSession();
   const [state, setState] = useState<MoviesState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -38,6 +40,7 @@ export default function HomeScreen() {
     setAttempt((count) => count + 1);
   }
 
+  // Load on mount even if the native tab hasn't received focus yet.
   useEffect(() => {
     let ignore = false;
 
@@ -57,6 +60,24 @@ export default function HomeScreen() {
       ignore = true;
     };
   }, [attempt]);
+
+  // Refresh ratings on return without clearing the current list.
+  useEffect(() => {
+    let wasAway = false;
+    const blur = navigation.addListener("blur", () => {
+      wasAway = true;
+    });
+    const focus = navigation.addListener("focus", () => {
+      if (wasAway) {
+        wasAway = false;
+        setAttempt((count) => count + 1);
+      }
+    });
+    return () => {
+      blur();
+      focus();
+    };
+  }, [navigation]);
 
   return (
     <SafeAreaView
