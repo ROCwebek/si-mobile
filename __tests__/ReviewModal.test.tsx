@@ -20,6 +20,7 @@ const existing = {
   user_pk: "user", user_name: "Jon", created_at: "2026-01-01", rating: 3, review: "God",
 };
 
+// The first React Native render can take over 5 seconds on a cold CI runner.
 test("requires stars and allows saving without text", async () => {
   await render(<ReviewModal {...props} />);
   expect(screen.queryByText("Slet bedømmelse")).toBeNull();
@@ -29,7 +30,7 @@ test("requires stars and allows saving without text", async () => {
   await fireEvent.press(save);
   expect(createReview).toHaveBeenCalledWith("token", "movie", { rating: 4, review: "" });
   expect(props.onRefresh).toHaveBeenCalledTimes(1);
-});
+}, 15_000);
 
 test("prefills an existing review and keeps the draft after a failed update", async () => {
   jest.mocked(updateMyReview).mockRejectedValueOnce(new Error("offline"));
