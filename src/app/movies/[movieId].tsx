@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { MovieRating } from "@/components/reviews/MovieRating";
+import { MovieReviews } from "@/components/reviews/MovieReviews";
 import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
@@ -133,6 +135,7 @@ function MovieDetails({ movie }: { movie: Movie }) {
         <ThemedText type="subtitle" accessibilityRole="header">
           {movie.title}
         </ThemedText>
+        <MovieRating movie={movie} />
         <ThemedText themeColor="textSecondary">{meta}</ThemedText>
         {genres !== "" && (
           <ThemedText type="small" themeColor="textSecondary">
@@ -141,6 +144,7 @@ function MovieDetails({ movie }: { movie: Movie }) {
         )}
         <ThemedText>{movie.description ?? "Ingen beskrivelse tilgængelig."}</ThemedText>
       </View>
+      <MovieReviews key={movie.movie_pk} movieId={movie.movie_pk} />
     </ScrollView>
   );
 }
