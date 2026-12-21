@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Alert } from "react-native";
 
 import { ReviewModal } from "@/components/reviews/ReviewModal";
-import { createReview, updateMyReview } from "@/lib/api/reviews";
+import { createReview, deleteMyReview, updateMyReview } from "@/lib/api/reviews";
 
 jest.mock("@/lib/api/reviews");
 
@@ -13,9 +14,15 @@ const props = {
 };
 
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.restoreAllMocks());
+
+const existing = {
+  user_pk: "user", user_name: "Jon", created_at: "2026-01-01", rating: 3, review: "God",
+};
 
 test("requires stars and allows saving without text", async () => {
   await render(<ReviewModal {...props} />);
+  expect(screen.queryByText("Slet bedømmelse")).toBeNull();
   const save = screen.getByRole("button", { name: "Gem bedømmelse" });
   expect(save).toBeDisabled();
   await fireEvent.press(screen.getByLabelText("4 stjerner"));
@@ -25,9 +32,6 @@ test("requires stars and allows saving without text", async () => {
 });
 
 test("prefills an existing review and keeps the draft after a failed update", async () => {
-  const existing = {
-    user_pk: "user", user_name: "Jon", created_at: "2026-01-01", rating: 3, review: "God",
-  };
   jest.mocked(updateMyReview).mockRejectedValueOnce(new Error("offline"));
   await render(<ReviewModal {...props} existing={existing} />);
   expect(screen.getByLabelText("3 stjerner")).toBeChecked();
@@ -43,4 +47,31 @@ test("prefills an existing review and keeps the draft after a failed update", as
   });
   expect(createReview).not.toHaveBeenCalled();
   expect(props.onRefresh).toHaveBeenCalledTimes(1);
+});
+
+test("deletes only after confirmation and refreshes the movie", async () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await render(<ReviewModal {...props} existing={existing} />);
+  await fireEvent.press(screen.getByText("Slet bedømmelse"));
+  const buttons = alert.mock.calls[0][2];
+  expect(buttons).toContainEqual({ text: "Annuller", style: "cancel" });
+  expect(deleteMyReview).not.toHaveBeenCalled();
+  await act(async () => {
+    await buttons?.find((button) => button.style === "destructive")?.onPress?.();
+  });
+  expect(deleteMyReview).toHaveBeenCalledWith("token", "movie");
+  expect(props.onRefresh).toHaveBeenCalledTimes(1);
+});
+
+test("keeps the review open if deletion fails", async () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  jest.mocked(deleteMyReview).mockRejectedValueOnce(new Error("offline"));
+  await render(<ReviewModal {...props} existing={existing} />);
+  await fireEvent.press(screen.getByText("Slet bedømmelse"));
+  await act(async () => {
+    await alert.mock.calls[0][2]?.[1].onPress?.();
+  });
+  expect(screen.getByText("Bedømmelsen kunne ikke slettes. Prøv igen.")).toBeOnTheScreen();
+  expect(screen.getByDisplayValue("God")).toBeOnTheScreen();
+  expect(props.onRefresh).not.toHaveBeenCalled();
 });

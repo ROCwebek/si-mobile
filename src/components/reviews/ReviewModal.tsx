@@ -22,7 +22,7 @@ import { InputField } from "@/components/ui/InputField";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { ApiError } from "@/lib/api/client";
-import { createReview, updateMyReview } from "@/lib/api/reviews";
+import { createReview, deleteMyReview, updateMyReview } from "@/lib/api/reviews";
 import type { Movie } from "@/types/movie";
 import type { Review } from "@/types/review";
 
@@ -40,7 +40,8 @@ export function ReviewModal({ movie, accessToken, existing, onClose, onRefresh }
   const theme = useTheme();
   const [rating, setRating] = useState(existing?.rating ?? 0);
   const [review, setReview] = useState(existing?.review ?? "");
-  const [saving, setSaving] = useState(false);
+  const [pending, setPending] = useState<"save" | "delete" | null>(null);
+  const busy = pending !== null;
   const [error, setError] = useState("");
   const scrollView = useRef<ScrollViewInstance>(null);
   const input = useRef<TextInputInstance>(null);
@@ -65,16 +66,50 @@ export function ReviewModal({ movie, accessToken, existing, onClose, onRefresh }
     return () => subscription.remove();
   }, []);
 
+  function confirmDelete() {
+    if (!existing || busy) return;
+    Keyboard.dismiss();
+    Alert.alert(
+      "Slet bedømmelse?",
+      `Dine stjerner og din anmeldelse af “${movie.title}” slettes permanent.`,
+      [
+        { text: "Annuller", style: "cancel" },
+        { text: "Slet", style: "destructive", onPress: removeReview },
+      ],
+    );
+  }
+
+  async function removeReview() {
+    setPending("delete");
+    setError("");
+    try {
+      await deleteMyReview(accessToken, movie.movie_pk);
+    } catch (reason) {
+      setPending(null);
+      if (reason instanceof ApiError && reason.status === 404) {
+        onRefresh();
+        return;
+      }
+      setError(
+        reason instanceof ApiError && reason.status === 401
+          ? "Dit login er udløbet. Log ind igen for at slette."
+          : "Bedømmelsen kunne ikke slettes. Prøv igen.",
+      );
+      return;
+    }
+    onRefresh();
+  }
+
   async function save() {
-    if (!rating || saving) return;
-    setSaving(true);
+    if (!rating || busy) return;
+    setPending("save");
     setError("");
 
     try {
       const submit = existing ? updateMyReview : createReview;
       await submit(accessToken, movie.movie_pk, { rating, review: review.trim() });
     } catch (reason) {
-      setSaving(false);
+      setPending(null);
       if (reason instanceof ApiError) {
         if (reason.status === 409 || reason.status === 404) {
           Alert.alert(
@@ -99,7 +134,7 @@ export function ReviewModal({ movie, accessToken, existing, onClose, onRefresh }
   }
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={saving ? undefined : onClose}>
+    <Modal transparent animationType="fade" onRequestClose={busy ? undefined : onClose}>
       <SafeAreaView style={styles.backdrop}>
         <KeyboardAvoidingView style={styles.fill} enabled={Platform.OS === "android"} behavior="height">
           <ScrollView
@@ -121,7 +156,7 @@ export function ReviewModal({ movie, accessToken, existing, onClose, onRefresh }
                   accessibilityRole="button"
                   accessibilityLabel="Luk"
                   style={styles.close}
-                  disabled={saving}
+                  disabled={busy}
                   onPress={onClose}
                 >
                   <ThemedText type="subtitle">×</ThemedText>
@@ -130,7 +165,7 @@ export function ReviewModal({ movie, accessToken, existing, onClose, onRefresh }
               <ThemedText themeColor="textSecondary">{movie.title}</ThemedText>
               <View>
                 <ThemedText>Din bedømmelse</ThemedText>
-                <StarRating value={rating} onChange={setRating} disabled={saving} />
+                <StarRating value={rating} onChange={setRating} disabled={busy} />
               </View>
               <InputField
                 ref={input}
@@ -141,14 +176,31 @@ export function ReviewModal({ movie, accessToken, existing, onClose, onRefresh }
                 textAlignVertical="top"
                 value={review}
                 onChangeText={setReview}
-                editable={!saving}
+                editable={!busy}
               />
               {error !== "" && <ErrorMessage variant="banner">{error}</ErrorMessage>}
-              {saving && <ActivityIndicator color={theme.primary} accessibilityLabel="Gemmer" />}
-              <Button disabled={!rating} isLoading={saving} onPress={save}>
+              {busy && (
+                <ActivityIndicator
+                  color={theme.primary}
+                  accessibilityLabel={pending === "delete" ? "Sletter" : "Gemmer"}
+                />
+              )}
+              <Button disabled={!rating || busy} isLoading={pending === "save"} onPress={save}>
                 {existing ? "Gem ændringer" : "Gem bedømmelse"}
               </Button>
-              <Button variant="link" disabled={saving} onPress={onClose}>Annuller</Button>
+              <View style={styles.actions}>
+                <Button variant="link" disabled={busy} onPress={onClose}>Annuller</Button>
+                {existing && (
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={busy}
+                    onPress={confirmDelete}
+                    style={styles.deleteAction}
+                  >
+                    <ThemedText themeColor="danger">Slet bedømmelse</ThemedText>
+                  </Pressable>
+                )}
+              </View>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -158,6 +210,8 @@ export function ReviewModal({ movie, accessToken, existing, onClose, onRefresh }
 }
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: Spacing.two },
+  deleteAction: { minHeight: 44, justifyContent: "center", paddingHorizontal: Spacing.two },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)" },
   fill: { flex: 1 },
   center: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: Spacing.three },
