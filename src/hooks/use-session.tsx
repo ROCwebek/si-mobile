@@ -9,7 +9,7 @@ import {
   getAccessToken,
   setAccessToken,
 } from "@/lib/session";
-import type { LoginInput, SessionUser } from "@/types/auth";
+import type { LoginFailure, LoginInput, SessionUser } from "@/types/auth";
 
 type Session = {
   accessToken: string;
@@ -20,8 +20,8 @@ type SessionContextValue = {
   session: Session | null;
   // True until the saved token has been checked when the app starts
   isLoading: boolean;
-  // Resolves with an error message to show, or null when the user is signed in
-  signIn: (input: LoginInput) => Promise<string | null>;
+  // Resolves with why the login failed, or null when the user is signed in
+  signIn: (input: LoginInput) => Promise<LoginFailure | null>;
   signOut: () => Promise<void>;
 };
 
@@ -79,11 +79,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
-  async function signIn(input: LoginInput): Promise<string | null> {
+  async function signIn(input: LoginInput): Promise<LoginFailure | null> {
     const result = await login(input);
 
     if (!result.ok) {
-      return result.error;
+      return result;
     }
 
     await setAccessToken(result.data.access_token);

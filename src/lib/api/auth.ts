@@ -1,8 +1,10 @@
 import type {
+  LoginFailure,
   LoginInput,
   LoginResponse,
   ResetPasswordInput,
 } from "@/types/auth";
+import type { CreateUserFailure, CreateUserInput } from "@/types/user";
 
 import { apiFetch, ConnectionError } from "./client";
 
@@ -12,7 +14,9 @@ type ErrorResponse = {
 
 type Failure = { ok: false; error: string };
 
-type LoginResult = { ok: true; data: LoginResponse } | Failure;
+type LoginResult = { ok: true; data: LoginResponse } | LoginFailure;
+
+type CreateUserResult = { ok: true } | CreateUserFailure;
 
 type ActionResult = { ok: true } | Failure;
 
@@ -38,14 +42,14 @@ async function postJson(endpoint: string, body: unknown): Promise<Response | nul
   }
 }
 
-// The backend's messages for 400, 401 and 403 are written for the user
+// The backend's messages for 400, 401, 403 and 409 are written for the user
 // (e.g. "Koden er forkert eller udløbet"). Other errors get a general message.
 async function toFailure(response: Response | null): Promise<Failure> {
   if (!response) {
     return { ok: false, error: connectionError };
   }
 
-  if ([400, 401, 403].includes(response.status)) {
+  if ([400, 401, 403, 409].includes(response.status)) {
     const body: ErrorResponse = await response.json();
 
     return {
@@ -67,10 +71,58 @@ export async function login(input: LoginInput): Promise<LoginResult> {
   const response = await postJson("auth/login", input);
 
   if (!response?.ok) {
-    return toFailure(response);
+    const failure = await toFailure(response);
+
+    // The backend only answers 403 here when the email isn't verified
+    return response?.status === 403
+      ? { ...failure, isUnverified: true }
+      : failure;
   }
 
   return { ok: true, data: await response.json() };
+}
+
+// The backend's messages about one field, and what to show under that field.
+// The last one is for the few emails that validateEmail lets through, e.g.
+// "navn@mail.d1".
+const createUserFieldErrors: Record<
+  string,
+  Pick<CreateUserFailure, "error" | "field">
+> = {
+  "Email er allerede i brug": {
+    field: "user_email",
+    error: "E-mailen er allerede i brug",
+  },
+  "Brugernavnet er allerede taget": {
+    field: "user_name",
+    error: "Navnet er allerede taget",
+  },
+  "user_email must be an email": {
+    field: "user_email",
+    error: "Indtast en gyldig e-mailadresse",
+  },
+};
+
+// The backend emails a verification link. The user can't log in before using it.
+export async function createUser(input: CreateUserInput): Promise<CreateUserResult> {
+  const response = await postJson("users", input);
+
+  if (response?.ok) {
+    return { ok: true };
+  }
+
+  const failure = await toFailure(response);
+
+  // Any other error keeps its message and has no field
+  return { ...failure, ...createUserFieldErrors[failure.error] };
+}
+
+// Sends a new link, which replaces the old one. Like forgot-password, the
+// answer doesn't tell whether an email was sent.
+export async function resendVerification(email: string): Promise<ActionResult> {
+  const response = await postJson("auth/resend-verification", { email });
+
+  return response?.ok ? { ok: true } : toFailure(response);
 }
 
 // The backend answers the same whether or not the email has an account,

@@ -1,6 +1,7 @@
 import { render, screen, userEvent } from "@testing-library/react-native";
 
 import { LoginForm } from "@/components/auth/LoginForm";
+import { Button } from "@/components/ui/Button";
 
 // LoginForm gets the login call through onSubmit, so these tests need no
 // backend: a mock stands in for useSession().signIn
@@ -75,4 +76,19 @@ test("shows the server's error when the login is rejected", async () => {
   await user.press(screen.getByRole("button", { name: "Log ind" }));
 
   expect(await screen.findByText("Ugyldige loginoplysninger")).toBeOnTheScreen();
+});
+
+test("shows the error action only while the server's error is shown", async () => {
+  const { onSubmit, user } = setup("Bekræft din e-mail, før du logger ind");
+  await render(
+    <LoginForm onSubmit={onSubmit} errorAction={<Button>Send nyt link</Button>} />,
+  );
+  expect(screen.queryByRole("button", { name: "Send nyt link" })).not.toBeOnTheScreen();
+
+  await fillIn(user, "navn@mail.dk", "hemmelig");
+  await user.press(screen.getByRole("button", { name: "Log ind" }));
+  expect(await screen.findByRole("button", { name: "Send nyt link" })).toBeOnTheScreen();
+
+  await user.type(screen.getByLabelText("E-mail, påkrævet"), "x");
+  expect(screen.queryByRole("button", { name: "Send nyt link" })).not.toBeOnTheScreen();
 });

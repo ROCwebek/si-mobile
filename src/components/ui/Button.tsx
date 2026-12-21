@@ -4,10 +4,17 @@ import type { PressableProps } from "react-native";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
-// primary: the screen's main action. link: underlined text, e.g. "Glemt adgangskode?"
+// primary: the screen's main action. secondary: outlined, e.g. "Send link igen".
+// link: underlined text, e.g. "Glemt adgangskode?"
 const containerStyles = StyleSheet.create({
   primary: {
     minHeight: 56,
+    borderRadius: 12,
+    paddingHorizontal: Spacing.four,
+  },
+  secondary: {
+    minHeight: 56,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: Spacing.four,
   },
@@ -21,6 +28,10 @@ const containerStyles = StyleSheet.create({
 
 const labelStyles = StyleSheet.create({
   primary: {
+    fontSize: 18,
+    fontWeight: 700,
+  },
+  secondary: {
     fontSize: 18,
     fontWeight: 700,
   },
@@ -56,14 +67,17 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: isLoading }}
       disabled={isDisabled}
+      {...props}
+      // After props, because <Link asChild> passes an empty style that would
+      // replace this one
       style={({ pressed }) => [
         styles.button,
         containerStyles[variant],
         isPrimary && { backgroundColor: theme.primary },
+        variant === "secondary" && { borderColor: theme.link },
         pressed && styles.pressed,
         isDisabled && styles.disabled,
       ]}
-      {...props}
     >
       <Text
         style={[
