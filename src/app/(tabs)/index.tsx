@@ -1,113 +1,126 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect, useState } from "react";
+import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { MovieCard } from "@/components/movies/MovieCard";
+import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/Button";
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ErrorMessage } from "@/components/ui/ErrorMessage";
+import { Spacing } from "@/constants/theme";
 import { useSession } from "@/hooks/use-session";
+import { useTheme } from "@/hooks/use-theme";
+import { ConnectionError } from "@/lib/api/client";
+import { getMovies } from "@/lib/api/movies";
+import type { Movie } from "@/types/movie";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+type MoviesState =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "success"; movies: Movie[] };
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof ConnectionError) {
+    return "Kunne ikke få kontakt til serveren. Tjek din forbindelse og prøv igen.";
   }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+
+  return "Filmene kunne ikke hentes. Prøv igen.";
 }
 
+// Only reachable when signed in, see Stack.Protected in src/app/_layout.tsx
 export default function HomeScreen() {
-  const { session, signOut } = useSession();
+  const theme = useTheme();
+  const { signOut } = useSession();
+  const [state, setState] = useState<MoviesState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+
+  function retry() {
+    setState({ status: "loading" });
+    setAttempt((count) => count + 1);
+  }
+
+  useEffect(() => {
+    let ignore = false;
+
+    getMovies()
+      .then((movies) => {
+        if (!ignore) {
+          setState({ status: "success", movies });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!ignore) {
+          setState({ status: "error", message: getErrorMessage(error) });
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [attempt]);
 
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedView type="backgroundElement" style={styles.sessionCard}>
-          <ThemedText>Logget ind som {session?.user.user_name}</ThemedText>
-          <Button onPress={signOut}>Log ud</Button>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/(tabs)/index.tsx</ThemedText>}
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      style={[styles.screen, { backgroundColor: theme.background }]}
+    >
+      {state.status === "loading" && (
+        <View style={styles.centered}>
+          <ActivityIndicator
+            size="large"
+            color={theme.primary}
+            accessibilityLabel="Henter film"
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        </View>
+      )}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      {state.status === "error" && (
+        <View style={styles.centered}>
+          <ErrorMessage variant="banner">{state.message}</ErrorMessage>
+          <Button onPress={retry}>Prøv igen</Button>
+        </View>
+      )}
+
+      {state.status === "success" && (
+        <FlatList
+          data={state.movies}
+          keyExtractor={(movie) => movie.movie_pk}
+          renderItem={({ item }) => <MovieCard movie={item} />}
+          contentContainerStyle={styles.list}
+          ListHeaderComponent={
+            <View style={styles.header}>
+              <ThemedText type="subtitle">Film</ThemedText>
+              <Button variant="link" onPress={signOut}>
+                Log ud
+              </Button>
+            </View>
+          }
+          ListEmptyComponent={
+            <ThemedText>Der blev ikke fundet nogen film.</ThemedText>
+          }
+        />
+      )}
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
   },
-  safeArea: {
+  centered: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
+    justifyContent: "center",
     gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  sessionCard: {
-    gap: Spacing.three,
-    alignSelf: "stretch",
     padding: Spacing.three,
-    borderRadius: Spacing.four,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  list: {
+    padding: Spacing.three,
+    gap: Spacing.two,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingBottom: Spacing.two,
   },
 });
