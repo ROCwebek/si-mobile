@@ -2,18 +2,20 @@ import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { MovieRating, formatRating } from "@/components/reviews/MovieRating";
 import { ThemedText } from "@/components/themed-text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-import type { Movie } from "@/types/movie";
+import type { Movie, MovieDetails } from "@/types/movie";
 
 type MovieCardProps = {
-  movie: Movie;
+  movie: Movie | MovieDetails;
 };
 
 export function MovieCard({ movie }: MovieCardProps) {
   const theme = useTheme();
   const genres = movie.genres.map((genre) => genre.name).join(", ");
+  const ratedMovie = "average_rating" in movie ? movie : null;
 
   return (
     <Link
@@ -25,7 +27,7 @@ export function MovieCard({ movie }: MovieCardProps) {
     >
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={movie.title}
+        accessibilityLabel={ratedMovie ? `${movie.title}, ${formatRating(ratedMovie, false)}` : movie.title}
         // Link asChild (Slot) warns about style arrays, so flatten it
         style={StyleSheet.flatten([
           styles.card,
@@ -57,6 +59,7 @@ export function MovieCard({ movie }: MovieCardProps) {
           <ThemedText type="smallBold" numberOfLines={2}>
             {movie.title}
           </ThemedText>
+          {ratedMovie && <MovieRating movie={ratedMovie} showCount={false} />}
           <ThemedText type="small" themeColor="textSecondary">
             {movie.release_year}
           </ThemedText>
