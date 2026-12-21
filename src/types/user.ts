@@ -20,3 +20,11 @@ export type UpdateProfileInput = {
   user_name?: string;
   user_email?: string;
 };
+
+export type CreateUserFailure = {
+  ok: false;
+  // A message to show the user
+  error: string;
+  // Set when the error is about one field, e.g. the email is taken
+  field?: keyof CreateUserInput;
+};

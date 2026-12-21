@@ -1,4 +1,10 @@
-import { login, requestPasswordReset, resetPassword } from "@/lib/api/auth";
+import {
+  createUser,
+  login,
+  requestPasswordReset,
+  resendVerification,
+  resetPassword,
+} from "@/lib/api/auth";
 
 // A fake fetch, so the tests never reach a real server
 const fetchMock = jest.spyOn(globalThis, "fetch");
@@ -110,6 +116,7 @@ test("returns the backend's message when the email isn't verified (403)", async 
   expect(await login(input)).toEqual({
     ok: false,
     error: "Bekræft din e-mail, før du logger ind",
+    isUnverified: true,
   });
 });
 
@@ -158,4 +165,52 @@ test("returns the backend's message for a wrong or expired code (400)", async ()
   expect(
     await resetPassword({ email: "navn@mail.dk", code: "000000", password: "nykode1234" }),
   ).toEqual({ ok: false, error: "Koden er forkert eller udløbet" });
+});
+
+const newUser = {
+  user_name: "Navn",
+  user_email: "navn@mail.dk",
+  user_password: "hemmelig",
+};
+
+test("creates a user at /api/users (201)", async () => {
+  // The backend answers with plain text, not JSON
+  fetchMock.mockResolvedValue(
+    new Response("User created succesfully", { status: 201 }),
+  );
+
+  expect(await createUser(newUser)).toEqual({ ok: true });
+  expect(fetchMock).toHaveBeenCalledWith(
+    "https://api.example.test/api/users",
+    expect.objectContaining({ method: "POST", body: JSON.stringify(newUser) }),
+  );
+});
+
+test.each([
+  [409, "Email er allerede i brug", "user_email", "E-mailen er allerede i brug"],
+  [409, "Brugernavnet er allerede taget", "user_name", "Navnet er allerede taget"],
+  [400, ["user_email must be an email"], "user_email", "Indtast en gyldig e-mailadresse"],
+])("tells which field the backend rejected (%i %s)", async (status, message, field, error) => {
+  fetchMock.mockResolvedValue(jsonResponse(status, { message, statusCode: status }));
+
+  expect(await createUser(newUser)).toEqual({ ok: false, field, error });
+});
+
+test("keeps an unknown sign-up error without a field", async () => {
+  fetchMock.mockResolvedValue(jsonResponse(500, { statusCode: 500 }));
+
+  expect(await createUser(newUser)).toEqual({
+    ok: false,
+    error: "Noget gik galt. Prøv igen senere.",
+  });
+});
+
+test("requests a new link at /api/auth/resend-verification", async () => {
+  fetchMock.mockResolvedValue(jsonResponse(200, { message: "ok" }));
+
+  expect(await resendVerification("navn@mail.dk")).toEqual({ ok: true });
+  expect(fetchMock).toHaveBeenCalledWith(
+    "https://api.example.test/api/auth/resend-verification",
+    expect.objectContaining({ body: JSON.stringify({ email: "navn@mail.dk" }) }),
+  );
 });

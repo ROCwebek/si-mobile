@@ -36,6 +36,8 @@ function RootNavigator() {
 
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="login" />
+          <Stack.Screen name="create-account" />
+          <Stack.Screen name="verify-email" />
           <Stack.Screen name="forgot-password" />
           <Stack.Screen name="reset-password" />
         </Stack.Protected>

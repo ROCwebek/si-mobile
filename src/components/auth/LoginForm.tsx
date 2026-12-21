@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import type { ReactNode } from "react";
 import type { TextInputInstance } from "react-native";
 
 import { Button } from "@/components/ui/Button";
@@ -12,6 +13,8 @@ import type { LoginInput } from "@/types/auth";
 type LoginFormProps = {
   // Resolves with an error message from the server, or null on success
   onSubmit: (input: LoginInput) => Promise<string | null>;
+  // Shown under the server's error, e.g. "Send nyt link", and gone with it
+  errorAction?: ReactNode;
 };
 
 type FieldName = "email" | "password";
@@ -28,7 +31,7 @@ function validateField(name: FieldName, value: string): string {
   return value ? "" : "Indtast din adgangskode";
 }
 
-export function LoginForm({ onSubmit }: LoginFormProps) {
+export function LoginForm({ onSubmit, errorAction }: LoginFormProps) {
   const passwordRef = useRef<TextInputInstance>(null);
 
   const [email, setEmail] = useState("");
@@ -90,6 +93,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
       {serverError !== "" && (
         <ErrorMessage variant="banner">{serverError}</ErrorMessage>
       )}
+      {serverError !== "" && errorAction}
 
       <InputField
         label="E-mail"

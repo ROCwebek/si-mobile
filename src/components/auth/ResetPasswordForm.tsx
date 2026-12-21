@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { InputField } from "@/components/ui/InputField";
 import { Spacing } from "@/constants/theme";
+import { validateNewPassword } from "@/lib/validation";
 
 type ResetPasswordFormProps = {
   // Resolves with an error message from the server, or null when the password is saved
@@ -28,9 +29,7 @@ function validateField(name: FieldName, values: Values): string {
     case "code":
       return /^\d{6}$/.test(values.code) ? "" : "Koden skal være 6 cifre";
     case "password":
-      return values.password.length >= 8
-        ? ""
-        : "Adgangskoden skal være mindst 8 tegn";
+      return validateNewPassword(values.password);
     case "confirmPassword":
       if (!values.confirmPassword) {
         return "Gentag din nye adgangskode";
