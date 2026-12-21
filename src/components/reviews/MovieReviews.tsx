@@ -1,54 +1,21 @@
-import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { Spacing } from "@/constants/theme";
+import type { ReviewsState } from "@/hooks/use-movie-reviews";
 import { useTheme } from "@/hooks/use-theme";
-import { getMovieReviews } from "@/lib/api/reviews";
-import type { Review } from "@/types/review";
 
 import { ReviewCard } from "./ReviewCard";
 
 type MovieReviewsProps = {
-  movieId: string;
+  state: ReviewsState;
+  retry: () => void;
 };
 
-type ReviewsState =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "success"; reviews: Review[] };
-
-export function MovieReviews({ movieId }: MovieReviewsProps) {
+export function MovieReviews({ state, retry }: MovieReviewsProps) {
   const theme = useTheme();
-  const [state, setState] = useState<ReviewsState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
-
-  function retry() {
-    setState({ status: "loading" });
-    setAttempt((count) => count + 1);
-  }
-
-  useEffect(() => {
-    let ignore = false;
-
-    getMovieReviews(movieId)
-      .then((reviews) => {
-        if (!ignore) {
-          setState({ status: "success", reviews });
-        }
-      })
-      .catch(() => {
-        if (!ignore) {
-          setState({ status: "error" });
-        }
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, [movieId, attempt]);
 
   return (
     <View style={[styles.section, { borderTopColor: theme.backgroundSelected }]}>
