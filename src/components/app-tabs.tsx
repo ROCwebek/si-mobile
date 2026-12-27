@@ -24,6 +24,11 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>Watchlist</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "bookmark", selected: "bookmark.fill" }} md="bookmark" />
       </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="loglist">
+        <NativeTabs.Trigger.Label>Loglist</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="list.bullet" md="list" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

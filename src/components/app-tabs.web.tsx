@@ -28,6 +28,9 @@ export default function AppTabs() {
           <TabTrigger name="watchlist" href="/watchlist" asChild>
             <TabButton>Watchlist</TabButton>
           </TabTrigger>
+          <TabTrigger name="loglist" href="/loglist" asChild>
+            <TabButton>Loglist</TabButton>
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>
