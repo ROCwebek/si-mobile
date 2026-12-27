@@ -12,7 +12,7 @@ export class ApiError extends Error {
 
 // The backend never answered: no network, wrong address, not running or timeout
 export class ConnectionError extends Error {
-  constructor(cause: unknown) {
+  constructor(cause: unknown, readonly timedOut = false) {
     super("Could not reach the backend.", { cause });
     this.name = "ConnectionError";
   }
@@ -50,7 +50,7 @@ export async function apiFetch(
   } catch (error) {
     // The error type differs between Expo's fetch and the browser's, so don't
     // check for it: fetch only rejects when there is no response
-    throw new ConnectionError(error);
+    throw new ConnectionError(error, controller.signal.aborted);
   } finally {
     clearTimeout(timeout);
   }

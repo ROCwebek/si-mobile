@@ -48,6 +48,7 @@ type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   children: string;
   variant?: Variant;
   compact?: boolean;
+  selected?: boolean;
   // Shows the button as busy and blocks presses while a request is running
   isLoading?: boolean;
 };
@@ -56,6 +57,7 @@ export function Button({
   children,
   variant = "primary",
   compact = false,
+  selected,
   isLoading = false,
   disabled,
   ...props
@@ -67,7 +69,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled, busy: isLoading }}
+      accessibilityState={{ disabled: isDisabled, busy: isLoading, selected }}
       disabled={isDisabled}
       {...props}
       // After props, because <Link asChild> passes an empty style that would
@@ -78,6 +80,9 @@ export function Button({
         compact && styles.compact,
         isPrimary && { backgroundColor: theme.primary },
         variant === "secondary" && { borderColor: theme.link },
+        variant === "secondary" && selected && {
+          backgroundColor: theme.primaryBackground,
+        },
         pressed && styles.pressed,
         isDisabled && styles.disabled,
       ]}

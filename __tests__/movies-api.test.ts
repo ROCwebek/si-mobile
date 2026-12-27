@@ -92,6 +92,19 @@ test("gets one movie from /api/movies/:movieId", async () => {
   );
 });
 
+test("retries a dropped movie request once", async () => {
+  fetchMock.mockRejectedValueOnce(new TypeError("Network request failed"))
+    .mockResolvedValueOnce(jsonResponse(200, movie));
+  expect(await getMovie(movie.movie_pk)).toEqual(movie);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+test("stops after the second failed connection", async () => {
+  fetchMock.mockRejectedValue(new TypeError("Network request failed"));
+  await expect(getMovie(movie.movie_pk)).rejects.toBeInstanceOf(ConnectionError);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
 test("throws an ApiError with status 404 when the movie doesn't exist", async () => {
   fetchMock.mockResolvedValue(
     jsonResponse(404, { message: "Ingen film blev fundet", statusCode: 404 }),
