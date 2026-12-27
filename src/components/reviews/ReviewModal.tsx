@@ -31,7 +31,7 @@ import { StarRating } from "./StarRating";
 type ReviewModalProps = {
   movie: Pick<Movie, "movie_pk" | "title">;
   accessToken: string;
-  existing?: Review;
+  existing?: Pick<Review, "rating" | "review">;
   onClose: () => void;
   onRefresh: () => void;
 };
