@@ -49,7 +49,7 @@ export function Checkbox({ label, checked, onChange, error }: CheckboxProps) {
         <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
       </Pressable>
 
-      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {Boolean(error) && <ErrorMessage>{error}</ErrorMessage>}
     </View>
   );
 }

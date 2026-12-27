@@ -1,4 +1,4 @@
-import { useNavigation } from "expo-router";
+import { Link, useNavigation } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -27,11 +27,10 @@ function getErrorMessage(error: unknown): string {
   return "Filmene kunne ikke hentes. Prøv igen.";
 }
 
-// Only reachable when signed in, see Stack.Protected in src/app/_layout.tsx
 export default function HomeScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
-  const { signOut } = useSession();
+  const { session, signOut } = useSession();
   const [state, setState] = useState<MoviesState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -106,11 +105,24 @@ export default function HomeScreen() {
           movies={state.movies}
           header={
             <View style={styles.header}>
-              <ThemedText type="subtitle">Film</ThemedText>
-              <Button variant="link" onPress={signOut}>
-                Log ud
-              </Button>
+              <ThemedText style={[styles.brand, { color: theme.link }]}>
+                SeenIt
+              </ThemedText>
+              {session ? (
+                <Button variant="link" onPress={signOut}>
+                  Log ud
+                </Button>
+              ) : (
+                <Link href="/login" asChild>
+                  <Button variant="secondary">Log ind</Button>
+                </Link>
+              )}
             </View>
+          }
+          hint={
+            session
+              ? undefined
+              : "Som besøgende kan du søge og læse anmeldelser. Log ind for at bedømme film."
           }
         />
       )}
@@ -133,5 +145,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingBottom: Spacing.two,
+  },
+  brand: {
+    fontSize: 28,
+    lineHeight: 36,
+    fontWeight: 700,
   },
 });

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { LoginPrompt } from "@/components/auth/LoginPrompt";
 import { MovieCard } from "@/components/movies/MovieCard";
 import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/Button";
@@ -22,13 +23,43 @@ type ListState =
 export default function WatchlistScreen() {
   const theme = useTheme();
   const { session } = useSession();
-  const accessToken = session?.accessToken;
+
+  return (
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      style={[styles.screen, { backgroundColor: theme.background }]}
+    >
+      {session ? (
+        // The tab stays mounted after logout. The key makes sure one user's
+        // list is never shown to the next.
+        <Watchlist key={session.user.user_pk} accessToken={session.accessToken} />
+      ) : (
+        <View style={styles.list}>
+          <ThemedText type="subtitle" accessibilityRole="header">
+            Min watchlist
+          </ThemedText>
+          <LoginPrompt
+            title="Vil du gemme film til senere?"
+            description="Log ind eller opret en konto for at bruge din watchlist."
+          />
+        </View>
+      )}
+    </SafeAreaView>
+  );
+}
+
+type WatchlistProps = {
+  accessToken: string;
+};
+
+function Watchlist({ accessToken }: WatchlistProps) {
+  const theme = useTheme();
   const focused = useIsFocused();
   const [state, setState] = useState<ListState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!focused || !accessToken) return;
+    if (!focused) return;
     let ignore = false;
 
     getWatchlist(accessToken)
@@ -54,43 +85,38 @@ export default function WatchlistScreen() {
   }
 
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      style={[styles.screen, { backgroundColor: theme.background }]}
-    >
-      <FlatList
-        data={state.status === "success" ? state.entries : []}
-        keyExtractor={(entry) => entry.movie_fk}
-        renderItem={({ item }) => <MovieCard movie={item.movie} />}
-        contentContainerStyle={styles.list}
-        ListHeaderComponent={
-          <ThemedText type="subtitle" accessibilityRole="header">
-            Min watchlist{state.status === "success" && ` (${state.entries.length})`}
-          </ThemedText>
-        }
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            {state.status === "loading" && (
-              <ActivityIndicator color={theme.primary} accessibilityLabel="Henter watchlist" />
-            )}
-            {state.status === "error" && (
-              <>
-                <ErrorMessage variant="banner">{state.message}</ErrorMessage>
-                <Button onPress={retry}>Prøv igen</Button>
-              </>
-            )}
-            {state.status === "success" && (
-              <>
-                <ThemedText>Din watchlist er tom.</ThemedText>
-                <ThemedText themeColor="textSecondary">
-                  Åbn en film, og tryk på “+ Watchlist” for at gemme den her.
-                </ThemedText>
-              </>
-            )}
-          </View>
-        }
-      />
-    </SafeAreaView>
+    <FlatList
+      data={state.status === "success" ? state.entries : []}
+      keyExtractor={(entry) => entry.movie_fk}
+      renderItem={({ item }) => <MovieCard movie={item.movie} />}
+      contentContainerStyle={styles.list}
+      ListHeaderComponent={
+        <ThemedText type="subtitle" accessibilityRole="header">
+          Min watchlist{state.status === "success" && ` (${state.entries.length})`}
+        </ThemedText>
+      }
+      ListEmptyComponent={
+        <View style={styles.empty}>
+          {state.status === "loading" && (
+            <ActivityIndicator color={theme.primary} accessibilityLabel="Henter watchlist" />
+          )}
+          {state.status === "error" && (
+            <>
+              <ErrorMessage variant="banner">{state.message}</ErrorMessage>
+              <Button onPress={retry}>Prøv igen</Button>
+            </>
+          )}
+          {state.status === "success" && (
+            <>
+              <ThemedText>Din watchlist er tom.</ThemedText>
+              <ThemedText themeColor="textSecondary">
+                Åbn en film, og tryk på “+ Watchlist” for at gemme den her.
+              </ThemedText>
+            </>
+          )}
+        </View>
+      }
+    />
   );
 }
 
