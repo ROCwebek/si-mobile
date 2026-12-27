@@ -15,12 +15,6 @@ export type CreateUserInput = {
   user_password: string;
 };
 
-// Send one or both fields. The password can't be changed here.
-export type UpdateProfileInput = {
-  user_name?: string;
-  user_email?: string;
-};
-
 export type CreateUserFailure = {
   ok: false;
   // A message to show the user

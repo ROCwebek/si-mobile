@@ -18,7 +18,7 @@ export class ConnectionError extends Error {
   }
 }
 
-export function getApiUrl(endpoint: string): string {
+function getApiUrl(endpoint: string): string {
   // Expo only inlines EXPO_PUBLIC_ variables read as process.env.NAME
   const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
 
@@ -54,4 +54,36 @@ export async function apiFetch(
   } finally {
     clearTimeout(timeout);
   }
+}
+
+type ApiRequestOptions = {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  // Only for endpoints that need a logged-in user
+  accessToken?: string;
+  // Sent as JSON
+  body?: unknown;
+};
+
+// Rejects with ApiError when the backend answers with an error status
+export async function apiRequest(
+  endpoint: string,
+  { method = "GET", accessToken, body }: ApiRequestOptions = {},
+): Promise<Response> {
+  const response = await apiFetch(endpoint, {
+    method,
+    headers: {
+      ...(body !== undefined && { "Content-Type": "application/json" }),
+      ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      `${method} ${endpoint} failed (HTTP ${response.status}).`,
+    );
+  }
+
+  return response;
 }

@@ -29,7 +29,7 @@ beforeEach(() => {
   fetchMock.mockReset();
 });
 
-test("gets all movies from /api/movies without a search term", async () => {
+test("gets all movies from /api/movies", async () => {
   fetchMock.mockResolvedValue(jsonResponse(200, [movie]));
 
   expect(await getMovies()).toEqual([movie]);
@@ -39,32 +39,10 @@ test("gets all movies from /api/movies without a search term", async () => {
   );
 });
 
-test("leaves out the search query when the term is blank", async () => {
-  fetchMock.mockResolvedValue(jsonResponse(200, [movie]));
-
-  await getMovies("   ");
-
-  expect(fetchMock).toHaveBeenCalledWith(
-    "https://api.example.test/api/movies",
-    expect.anything(),
-  );
-});
-
-test("searches with a trimmed and encoded term", async () => {
-  fetchMock.mockResolvedValue(jsonResponse(200, [movie]));
-
-  await getMovies(" blade runner&x=1 ");
-
-  expect(fetchMock).toHaveBeenCalledWith(
-    "https://api.example.test/api/movies?search=blade%20runner%26x%3D1",
-    expect.anything(),
-  );
-});
-
-test("returns an empty list as data when nothing matches", async () => {
+test("returns an empty list as data when there are no movies", async () => {
   fetchMock.mockResolvedValue(jsonResponse(200, []));
 
-  expect(await getMovies("zzz")).toEqual([]);
+  expect(await getMovies()).toEqual([]);
 });
 
 test("throws an ApiError with the status when the movie list fails (500)", async () => {

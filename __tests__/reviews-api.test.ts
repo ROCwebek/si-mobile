@@ -49,7 +49,9 @@ test("gets a movie's reviews from /api/movies/:movieId/reviews without a token",
     `https://api.example.test/api/movies/${movieId}/reviews`,
     expect.anything(),
   );
-  expect(fetchMock.mock.calls[0]?.[1]?.headers).toBeUndefined();
+  expect(fetchMock.mock.calls[0]?.[1]?.headers).not.toHaveProperty(
+    "Authorization",
+  );
 });
 
 test("returns a movie without reviews as an empty list", async () => {

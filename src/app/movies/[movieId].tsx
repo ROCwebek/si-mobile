@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
@@ -6,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LoginPrompt } from "@/components/auth/LoginPrompt";
 import { MovieActions } from "@/components/movies/MovieActions";
+import { MoviePoster } from "@/components/movies/MoviePoster";
 import { MovieRating } from "@/components/reviews/MovieRating";
 import { MovieReviews } from "@/components/reviews/MovieReviews";
 import { ReviewModal } from "@/components/reviews/ReviewModal";
@@ -118,7 +118,6 @@ type MovieDetailsProps = {
 };
 
 function MovieDetails({ movie, refreshMovie }: MovieDetailsProps) {
-  const theme = useTheme();
   const { session } = useSession();
   const { state, reload } = useMovieReviews(movie.movie_pk);
   const watchlist = useWatchlist(movie.movie_pk, session?.accessToken);
@@ -143,26 +142,7 @@ function MovieDetails({ movie, refreshMovie }: MovieDetailsProps) {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      {movie.poster_url ? (
-        <Image
-          source={{ uri: movie.poster_url }}
-          alt={`Plakat for ${movie.title}`}
-          contentFit="cover"
-          style={styles.poster}
-        />
-      ) : (
-        <View
-          style={[
-            styles.poster,
-            styles.missingPoster,
-            { backgroundColor: theme.backgroundSelected },
-          ]}
-        >
-          <ThemedText type="small" themeColor="textSecondary">
-            Ingen plakat
-          </ThemedText>
-        </View>
-      )}
+      <MoviePoster movie={movie} style={styles.poster} />
 
       <View style={styles.details}>
         <ThemedText type="subtitle" accessibilityRole="header">
@@ -219,13 +199,8 @@ const styles = StyleSheet.create({
   },
   poster: {
     width: "60%",
-    aspectRatio: 2 / 3,
     alignSelf: "center",
     borderRadius: 12,
-  },
-  missingPoster: {
-    alignItems: "center",
-    justifyContent: "center",
   },
   details: {
     gap: Spacing.two,

@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -7,6 +6,8 @@ import { ThemedText } from "@/components/themed-text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import type { Movie, MovieDetails } from "@/types/movie";
+
+import { MoviePoster } from "./MoviePoster";
 
 type MovieCardProps = {
   movie: Movie | MovieDetails;
@@ -34,26 +35,7 @@ export function MovieCard({ movie }: MovieCardProps) {
           { backgroundColor: theme.backgroundElement },
         ])}
       >
-        {movie.poster_url ? (
-          <Image
-            source={{ uri: movie.poster_url }}
-            alt={`Plakat for ${movie.title}`}
-            contentFit="cover"
-            style={styles.poster}
-          />
-        ) : (
-          <View
-            style={[
-              styles.poster,
-              styles.missingPoster,
-              { backgroundColor: theme.backgroundSelected },
-            ]}
-          >
-            <ThemedText type="small" themeColor="textSecondary" style={styles.missingPosterText}>
-              Ingen plakat
-            </ThemedText>
-          </View>
-        )}
+        <MoviePoster movie={movie} style={styles.poster} />
 
         <View style={styles.details}>
           <ThemedText type="smallBold" numberOfLines={2}>
@@ -81,19 +63,7 @@ const styles = StyleSheet.create({
     padding: Spacing.two,
     borderRadius: 12,
   },
-  poster: {
-    width: 80,
-    aspectRatio: 2 / 3,
-    borderRadius: Spacing.two,
-  },
-  missingPoster: {
-    alignItems: "center",
-    justifyContent: "center",
-    padding: Spacing.one,
-  },
-  missingPosterText: {
-    textAlign: "center",
-  },
+  poster: { width: 80 },
   details: {
     flex: 1,
     gap: Spacing.one,
