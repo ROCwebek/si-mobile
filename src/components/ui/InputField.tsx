@@ -77,7 +77,7 @@ export function InputField({
         {...props}
       />
 
-      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {Boolean(error) && <ErrorMessage>{error}</ErrorMessage>}
     </View>
   );
 }
