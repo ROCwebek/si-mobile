@@ -14,7 +14,8 @@ import { useTheme } from "@/hooks/use-theme";
 import { resendVerification } from "@/lib/api/auth";
 import type { LoginInput } from "@/types/auth";
 
-// After a successful login, Stack.Protected in _layout.tsx leaves this screen
+// Opened from the screens visitors can use. Both a successful login and
+// "Fortsæt uden at logge ind" return to the screen that opened it.
 export default function LoginScreen() {
   const theme = useTheme();
   const router = useRouter();
@@ -33,11 +34,16 @@ export default function LoginScreen() {
 
     const failure = await signIn(input);
 
-    if (failure?.isUnverified) {
+    if (!failure) {
+      leave();
+      return null;
+    }
+
+    if (failure.isUnverified) {
       setUnverifiedEmail(input.email);
     }
 
-    return failure?.error ?? null;
+    return failure.error;
   }
 
   // The first link may have expired, or the user left the app before using it
@@ -58,6 +64,14 @@ export default function LoginScreen() {
       }
     } finally {
       setIsResending(false);
+    }
+  }
+
+  function leave() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
     }
   }
 
@@ -99,6 +113,10 @@ export default function LoginScreen() {
           <Button variant="secondary">Opret konto</Button>
         </Link>
       </View>
+
+      <Button variant="link" onPress={leave}>
+        Fortsæt uden at logge ind
+      </Button>
     </AuthScreen>
   );
 }

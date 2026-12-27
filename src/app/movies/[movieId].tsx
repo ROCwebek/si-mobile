@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { LoginPrompt } from "@/components/auth/LoginPrompt";
 import { MovieActions } from "@/components/movies/MovieActions";
 import { MovieRating } from "@/components/reviews/MovieRating";
 import { MovieReviews } from "@/components/reviews/MovieReviews";
@@ -174,11 +175,18 @@ function MovieDetails({ movie, refreshMovie }: MovieDetailsProps) {
             {genres}
           </ThemedText>
         )}
-        <MovieActions
-          watchlist={watchlist}
-          hasReview={Boolean(myReview)}
-          onRate={session && state.status === "success" ? () => setShowModal(true) : undefined}
-        />
+        {session ? (
+          <MovieActions
+            watchlist={watchlist}
+            hasReview={Boolean(myReview)}
+            onRate={state.status === "success" ? () => setShowModal(true) : undefined}
+          />
+        ) : (
+          <LoginPrompt
+            title="Vil du bedømme eller gemme film?"
+            description="Log ind eller opret en konto. Du kan læse alle anmeldelser uden."
+          />
+        )}
         <ThemedText>{movie.description ?? "Ingen beskrivelse tilgængelig."}</ThemedText>
       </View>
       <MovieReviews state={state} retry={reload} />

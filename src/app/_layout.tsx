@@ -26,16 +26,23 @@ function RootNavigator() {
   return (
     <>
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={isSignedIn}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="movies/[movieId]"
-            options={{ headerShown: true, title: "Film" }}
-          />
-        </Stack.Protected>
+        {/* Open to visitors too. The screens themselves ask for a login where
+            it's needed: rating, saving and the watchlist. */}
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="movies/[movieId]"
+          options={{
+            headerShown: true,
+            title: "Film",
+            headerBackTitle: "Tilbage",
+          }}
+        />
+
+        {/* Not guarded: Expo Router sends the user to the start screen when an
+            open screen becomes guarded. Login goes back by itself instead. */}
+        <Stack.Screen name="login" />
 
         <Stack.Protected guard={!isSignedIn}>
-          <Stack.Screen name="login" />
           <Stack.Screen name="create-account" />
           <Stack.Screen name="verify-email" />
           <Stack.Screen name="forgot-password" />
@@ -44,7 +51,7 @@ function RootNavigator() {
       </Stack>
 
       {/* The overlay hides the native splash screen, so wait until the saved
-          token has been checked. Otherwise the login screen flashes by. */}
+          token has been checked. Otherwise the visitor version flashes by. */}
       {!isLoading && <AnimatedSplashOverlay />}
     </>
   );
