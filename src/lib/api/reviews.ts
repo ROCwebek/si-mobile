@@ -5,19 +5,12 @@ import type {
   UpdateReviewInput,
 } from "@/types/review";
 
-import { ApiError, apiFetch } from "./client";
+import { apiRequest } from "./client";
 
 // Public. There is no GET for the user's own review: find it in this list by
 // comparing user_pk with the logged-in user's.
 export async function getMovieReviews(movieId: string): Promise<Review[]> {
-  const response = await apiFetch(`movies/${movieId}/reviews`);
-
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      `Movie reviews request failed (HTTP ${response.status}).`,
-    );
-  }
+  const response = await apiRequest(`movies/${movieId}/reviews`);
 
   return response.json();
 }
@@ -30,21 +23,11 @@ export async function createReview(
   movieId: string,
   input: CreateReviewInput,
 ): Promise<MyReview> {
-  const response = await apiFetch(`movies/${movieId}/reviews`, {
+  const response = await apiRequest(`movies/${movieId}/reviews`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(input),
+    accessToken,
+    body: input,
   });
-
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      `Create review request failed (HTTP ${response.status}).`,
-    );
-  }
 
   return response.json();
 }
@@ -56,21 +39,11 @@ export async function updateMyReview(
   movieId: string,
   input: UpdateReviewInput,
 ): Promise<MyReview> {
-  const response = await apiFetch(`movies/${movieId}/reviews/my-review`, {
+  const response = await apiRequest(`movies/${movieId}/reviews/my-review`, {
     method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(input),
+    accessToken,
+    body: input,
   });
-
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      `Update review request failed (HTTP ${response.status}).`,
-    );
-  }
 
   return response.json();
 }
@@ -81,17 +54,8 @@ export async function deleteMyReview(
   accessToken: string,
   movieId: string,
 ): Promise<void> {
-  const response = await apiFetch(`movies/${movieId}/reviews/my-review`, {
+  await apiRequest(`movies/${movieId}/reviews/my-review`, {
     method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
+    accessToken,
   });
-
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      `Delete review request failed (HTTP ${response.status}).`,
-    );
-  }
 }

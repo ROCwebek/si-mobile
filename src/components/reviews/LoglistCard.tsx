@@ -1,7 +1,7 @@
-import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { MoviePoster } from "@/components/movies/MoviePoster";
 import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/Button";
 import { Spacing } from "@/constants/theme";
@@ -31,26 +31,7 @@ export function LoglistCard({ entry, onEdit }: LoglistCardProps) {
           accessibilityLabel={`${movie.title}, din bedømmelse: ${rating} ud af 5 stjerner`}
           style={styles.movie}
         >
-          {movie.poster_url ? (
-            <Image
-              source={{ uri: movie.poster_url }}
-              alt={`Plakat for ${movie.title}`}
-              contentFit="cover"
-              style={styles.poster}
-            />
-          ) : (
-            <View
-              style={[
-                styles.poster,
-                styles.missingPoster,
-                { backgroundColor: theme.backgroundSelected },
-              ]}
-            >
-              <ThemedText type="small" themeColor="textSecondary" style={styles.missingPosterText}>
-                Ingen plakat
-              </ThemedText>
-            </View>
-          )}
+          <MoviePoster movie={movie} style={styles.poster} />
 
           <View style={styles.details}>
             <ThemedText type="smallBold" numberOfLines={2}>
@@ -91,19 +72,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: Spacing.three,
   },
-  poster: {
-    width: 80,
-    aspectRatio: 2 / 3,
-    borderRadius: Spacing.two,
-  },
-  missingPoster: {
-    alignItems: "center",
-    justifyContent: "center",
-    padding: Spacing.one,
-  },
-  missingPosterText: {
-    textAlign: "center",
-  },
+  poster: { width: 80 },
   details: {
     flex: 1,
     gap: Spacing.one,
