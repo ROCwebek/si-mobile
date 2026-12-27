@@ -13,6 +13,8 @@ function jsonResponse(status: number, body: unknown): Response {
 }
 
 const movie: Movie = {
+  average_rating: 4.5,
+  review_count: 2,
   movie_pk: "11111111-1111-4111-8111-111111111111",
   title: "Blade Runner",
   release_year: 1982,

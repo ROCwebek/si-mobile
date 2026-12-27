@@ -47,6 +47,7 @@ type Variant = keyof typeof containerStyles;
 type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   children: string;
   variant?: Variant;
+  compact?: boolean;
   // Shows the button as busy and blocks presses while a request is running
   isLoading?: boolean;
 };
@@ -54,6 +55,7 @@ type ButtonProps = Omit<PressableProps, "children" | "style"> & {
 export function Button({
   children,
   variant = "primary",
+  compact = false,
   isLoading = false,
   disabled,
   ...props
@@ -73,6 +75,7 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         containerStyles[variant],
+        compact && styles.compact,
         isPrimary && { backgroundColor: theme.primary },
         variant === "secondary" && { borderColor: theme.link },
         pressed && styles.pressed,
@@ -82,6 +85,7 @@ export function Button({
       <Text
         style={[
           labelStyles[variant],
+          compact && styles.compactLabel,
           { color: isPrimary ? theme.onPrimary : theme.link },
         ]}
       >
@@ -92,6 +96,13 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
+  compact: {
+    paddingHorizontal: Spacing.two,
+  },
+  compactLabel: {
+    fontSize: 16,
+    textAlign: "center",
+  },
   button: {
     alignItems: "center",
     justifyContent: "center",

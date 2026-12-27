@@ -4,10 +4,16 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { MovieActions } from "@/components/movies/MovieActions";
+import { MovieRating } from "@/components/reviews/MovieRating";
+import { MovieReviews } from "@/components/reviews/MovieReviews";
+import { ReviewModal } from "@/components/reviews/ReviewModal";
 import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { Spacing } from "@/constants/theme";
+import { useMovieReviews } from "@/hooks/use-movie-reviews";
+import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { ApiError, ConnectionError } from "@/lib/api/client";
 import { getMovie } from "@/lib/api/movies";
@@ -93,13 +99,37 @@ export default function MovieDetailsScreen() {
         </View>
       )}
 
-      {state.status === "success" && <MovieDetails movie={state.movie} />}
+      {state.status === "success" && (
+        <MovieDetails
+          key={state.movie.movie_pk}
+          movie={state.movie}
+          refreshMovie={() => setAttempt((count) => count + 1)}
+        />
+      )}
     </SafeAreaView>
   );
 }
 
-function MovieDetails({ movie }: { movie: Movie }) {
+type MovieDetailsProps = {
+  movie: Movie;
+  refreshMovie: () => void;
+};
+
+function MovieDetails({ movie, refreshMovie }: MovieDetailsProps) {
   const theme = useTheme();
+  const { session } = useSession();
+  const { state, reload } = useMovieReviews(movie.movie_pk);
+  const [showModal, setShowModal] = useState(false);
+  const myReview = state.status === "success"
+    ? state.reviews.find((review) => review.user_pk === session?.user.user_pk)
+    : undefined;
+
+  function refreshReviews() {
+    setShowModal(false);
+    reload();
+    refreshMovie();
+  }
+
   const genres = movie.genres.map((genre) => genre.name).join(", ");
   const meta =
     movie.runtime_minutes === null
@@ -133,14 +163,29 @@ function MovieDetails({ movie }: { movie: Movie }) {
         <ThemedText type="subtitle" accessibilityRole="header">
           {movie.title}
         </ThemedText>
+        <MovieRating movie={movie} />
         <ThemedText themeColor="textSecondary">{meta}</ThemedText>
         {genres !== "" && (
           <ThemedText type="small" themeColor="textSecondary">
             {genres}
           </ThemedText>
         )}
+        <MovieActions
+          hasReview={Boolean(myReview)}
+          onRate={session && state.status === "success" ? () => setShowModal(true) : undefined}
+        />
         <ThemedText>{movie.description ?? "Ingen beskrivelse tilgængelig."}</ThemedText>
       </View>
+      <MovieReviews state={state} retry={reload} />
+      {showModal && session && (
+        <ReviewModal
+          movie={movie}
+          accessToken={session.accessToken}
+          existing={myReview}
+          onClose={() => setShowModal(false)}
+          onRefresh={refreshReviews}
+        />
+      )}
     </ScrollView>
   );
 }
