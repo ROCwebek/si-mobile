@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { MovieCard } from "@/components/movies/MovieCard";
+import { MovieSearch } from "@/components/movies/MovieSearch";
 import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
@@ -81,21 +81,15 @@ export default function HomeScreen() {
       )}
 
       {state.status === "success" && (
-        <FlatList
-          data={state.movies}
-          keyExtractor={(movie) => movie.movie_pk}
-          renderItem={({ item }) => <MovieCard movie={item} />}
-          contentContainerStyle={styles.list}
-          ListHeaderComponent={
+        <MovieSearch
+          movies={state.movies}
+          header={
             <View style={styles.header}>
               <ThemedText type="subtitle">Film</ThemedText>
               <Button variant="link" onPress={signOut}>
                 Log ud
               </Button>
             </View>
-          }
-          ListEmptyComponent={
-            <ThemedText>Der blev ikke fundet nogen film.</ThemedText>
           }
         />
       )}
@@ -112,10 +106,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: Spacing.three,
     padding: Spacing.three,
-  },
-  list: {
-    padding: Spacing.three,
-    gap: Spacing.two,
   },
   header: {
     flexDirection: "row",
