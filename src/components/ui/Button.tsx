@@ -5,6 +5,7 @@ import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
 // primary: the screen's main action. secondary: outlined, e.g. "Send link igen".
+// danger: confirms a deletion. dangerOutline: opens that confirmation.
 // link: underlined text, e.g. "Glemt adgangskode?"
 const containerStyles = StyleSheet.create({
   primary: {
@@ -13,6 +14,17 @@ const containerStyles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
   },
   secondary: {
+    minHeight: 56,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: Spacing.four,
+  },
+  danger: {
+    minHeight: 56,
+    borderRadius: 12,
+    paddingHorizontal: Spacing.four,
+  },
+  dangerOutline: {
     minHeight: 56,
     borderWidth: 1,
     borderRadius: 12,
@@ -32,6 +44,14 @@ const labelStyles = StyleSheet.create({
     fontWeight: 700,
   },
   secondary: {
+    fontSize: 18,
+    fontWeight: 700,
+  },
+  danger: {
+    fontSize: 18,
+    fontWeight: 700,
+  },
+  dangerOutline: {
     fontSize: 18,
     fontWeight: 700,
   },
@@ -65,6 +85,14 @@ export function Button({
   const theme = useTheme();
   const isDisabled = Boolean(disabled) || isLoading;
   const isPrimary = variant === "primary";
+  const labelColors: Record<Variant, string> = {
+    primary: theme.onPrimary,
+    secondary: theme.link,
+    // White on dark red in light mode, black on light red in dark mode
+    danger: theme.background,
+    dangerOutline: theme.danger,
+    link: theme.link,
+  };
 
   return (
     <Pressable
@@ -80,6 +108,8 @@ export function Button({
         compact && styles.compact,
         isPrimary && { backgroundColor: theme.primary },
         variant === "secondary" && { borderColor: theme.link },
+        variant === "danger" && { backgroundColor: theme.danger },
+        variant === "dangerOutline" && { borderColor: theme.danger },
         variant === "secondary" && selected && {
           backgroundColor: theme.primaryBackground,
         },
@@ -91,7 +121,7 @@ export function Button({
         style={[
           labelStyles[variant],
           compact && styles.compactLabel,
-          { color: isPrimary ? theme.onPrimary : theme.link },
+          { color: labelColors[variant] },
         ]}
       >
         {children}

@@ -66,13 +66,19 @@ export async function updateMyProfile(
   }
 }
 
-// Deletes the user's own account. 204 without a body.
-export async function deleteMyProfile(accessToken: string): Promise<void> {
+// Deletes the user's own account. 204 without a body. Rejects with ApiError
+// status 403 when the password is wrong.
+export async function deleteMyProfile(
+  accessToken: string,
+  password: string,
+): Promise<void> {
   const response = await apiFetch("users/my-profile", {
     method: "DELETE",
     headers: {
+      "Content-Type": "application/json",
       Authorization: `Bearer ${accessToken}`,
     },
+    body: JSON.stringify({ password }),
   });
 
   if (!response.ok) {

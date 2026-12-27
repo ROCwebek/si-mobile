@@ -31,6 +31,9 @@ export default function AppTabs() {
           <TabTrigger name="loglist" href="/loglist" asChild>
             <TabButton>Loglist</TabButton>
           </TabTrigger>
+          <TabTrigger name="account" href="/account" asChild>
+            <TabButton>Min konto</TabButton>
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>

@@ -29,6 +29,11 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>Loglist</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="list.bullet" md="list" />
       </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="account">
+        <NativeTabs.Trigger.Label>Min konto</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: "person", selected: "person.fill" }} md="person" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

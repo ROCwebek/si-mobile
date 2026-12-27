@@ -140,12 +140,16 @@ test("throws an ApiError with status 409 when the new user name is taken", async
 test("deletes the user's own account and accepts the empty 204", async () => {
   fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 
-  await expect(deleteMyProfile(accessToken)).resolves.toBeUndefined();
+  await expect(deleteMyProfile(accessToken, "password123")).resolves.toBeUndefined();
   expect(fetchMock).toHaveBeenCalledWith(
     "https://api.example.test/api/users/my-profile",
     expect.objectContaining({
       method: "DELETE",
-      headers: { Authorization: "Bearer token" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer token",
+      },
+      body: JSON.stringify({ password: "password123" }),
     }),
   );
 });
@@ -153,8 +157,19 @@ test("deletes the user's own account and accepts the empty 204", async () => {
 test("throws an ApiError with status 401 when the token is rejected", async () => {
   fetchMock.mockResolvedValue(jsonResponse(401, { statusCode: 401 }));
 
-  await expect(deleteMyProfile(accessToken)).rejects.toMatchObject({
+  await expect(deleteMyProfile(accessToken, "password123")).rejects.toMatchObject({
     name: "ApiError",
     status: 401,
+  });
+});
+
+test("throws an ApiError with status 403 when the password is wrong", async () => {
+  fetchMock.mockResolvedValue(
+    jsonResponse(403, { message: "Adgangskoden er forkert", statusCode: 403 }),
+  );
+
+  await expect(deleteMyProfile(accessToken, "forkert")).rejects.toMatchObject({
+    name: "ApiError",
+    status: 403,
   });
 });
