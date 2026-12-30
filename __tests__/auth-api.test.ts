@@ -2,7 +2,6 @@ import {
   createUser,
   login,
   requestPasswordReset,
-  resendVerification,
   resetPassword,
 } from "@/lib/api/auth";
 
@@ -105,21 +104,6 @@ test("throws instead of hiding a missing EXPO_PUBLIC_API_URL", async () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test("returns the backend's message when the email isn't verified (403)", async () => {
-  fetchMock.mockResolvedValue(
-    jsonResponse(403, {
-      message: "Bekræft din e-mail, før du logger ind",
-      statusCode: 403,
-    }),
-  );
-
-  expect(await login(input)).toEqual({
-    ok: false,
-    error: "Bekræft din e-mail, før du logger ind",
-    isUnverified: true,
-  });
-});
-
 test("returns a Danish message when the backend rate limits (429)", async () => {
   fetchMock.mockResolvedValue(
     jsonResponse(429, { message: "ThrottlerException: Too Many Requests", statusCode: 429 }),
@@ -203,14 +187,4 @@ test("keeps an unknown sign-up error without a field", async () => {
     ok: false,
     error: "Noget gik galt. Prøv igen senere.",
   });
-});
-
-test("requests a new link at /api/auth/resend-verification", async () => {
-  fetchMock.mockResolvedValue(jsonResponse(200, { message: "ok" }));
-
-  expect(await resendVerification("navn@mail.dk")).toEqual({ ok: true });
-  expect(fetchMock).toHaveBeenCalledWith(
-    "https://api.example.test/api/auth/resend-verification",
-    expect.objectContaining({ body: JSON.stringify({ email: "navn@mail.dk" }) }),
-  );
 });

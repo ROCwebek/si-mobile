@@ -3,12 +3,16 @@ import { Link, useRouter } from "expo-router";
 import { AuthScreen } from "@/components/auth/AuthScreen";
 import { CreateAccountForm } from "@/components/auth/CreateAccountForm";
 import { Button } from "@/components/ui/Button";
+import { useSession } from "@/hooks/use-session";
+import { useToast } from "@/hooks/use-toast";
 import { createUser } from "@/lib/api/auth";
 import type { CreateUserFailure, CreateUserInput } from "@/types/user";
 
-// Step 1 of sign up: the backend creates the user and emails a verification link
+// Creates the user, logs them in and goes to the movie catalogue
 export default function CreateAccountScreen() {
   const router = useRouter();
+  const { signIn } = useSession();
+  const showToast = useToast();
 
   async function handleSubmit(
     input: CreateUserInput,
@@ -19,11 +23,20 @@ export default function CreateAccountScreen() {
       return result;
     }
 
-    // Replace, so going back doesn't return to a form for an account that exists
-    router.replace({
-      pathname: "/verify-email",
-      params: { email: input.user_email },
+    const loginFailure = await signIn({
+      email: input.user_email,
+      password: input.user_password,
     });
+
+    // The account exists, so don't show the form again. E.g. no connection.
+    if (loginFailure) {
+      showToast("Din bruger er oprettet. Log ind for at fortsætte.");
+      router.dismissTo("/login");
+      return null;
+    }
+
+    showToast("Din bruger er oprettet, og du er logget ind.");
+    router.dismissTo("/");
 
     return null;
   }

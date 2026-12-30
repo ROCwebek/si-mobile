@@ -4,7 +4,6 @@ export type User = {
   user_email: string;
   role: string;
   created_at: string;
-  verified_at: string | null;
 };
 
 export type CreateUserInput = {

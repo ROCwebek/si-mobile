@@ -9,15 +9,13 @@ import { useTheme } from "@/hooks/use-theme";
 type AuthScreenProps = {
   title: string;
   description?: string;
-  // Shown above the title
-  icon?: ReactNode;
   children: ReactNode;
 };
 
 // Shared layout for the screens before login (log ind, opret konto, glemt
 // adgangskode...). They are full-screen routes without header or tabs, so the
 // layout owns all four safe-area edges.
-export function AuthScreen({ title, description, icon, children }: AuthScreenProps) {
+export function AuthScreen({ title, description, children }: AuthScreenProps) {
   const theme = useTheme();
 
   return (
@@ -33,7 +31,6 @@ export function AuthScreen({ title, description, icon, children }: AuthScreenPro
           <ThemedText style={[styles.brand, { color: theme.primary }]}>
             SeenIt
           </ThemedText>
-          {icon}
           <ThemedText role="heading" style={styles.heading}>
             {title}
           </ThemedText>

@@ -4,6 +4,7 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { SessionProvider, useSession } from "@/hooks/use-session";
+import { ToastProvider } from "@/hooks/use-toast";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -13,7 +14,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <SessionProvider>
-        <RootNavigator />
+        <ToastProvider>
+          <RootNavigator />
+        </ToastProvider>
       </SessionProvider>
     </ThemeProvider>
   );
@@ -44,7 +47,6 @@ function RootNavigator() {
 
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="create-account" />
-          <Stack.Screen name="verify-email" />
           <Stack.Screen name="forgot-password" />
           <Stack.Screen name="reset-password" />
         </Stack.Protected>
