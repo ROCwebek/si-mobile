@@ -24,7 +24,6 @@ test("still gets the profile from /api/users/my-profile with the Bearer token", 
     user_email: "oscar@example.com",
     role: "user",
     created_at: "2026-12-21T10:00:00.000Z",
-    verified_at: null,
   };
   fetchMock.mockResolvedValue(jsonResponse(200, user));
 

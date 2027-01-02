@@ -42,14 +42,14 @@ async function postJson(endpoint: string, body: unknown): Promise<Response | nul
   }
 }
 
-// The backend's messages for 400, 401, 403 and 409 are written for the user
+// The backend's messages for 400, 401 and 409 are written for the user
 // (e.g. "Koden er forkert eller udløbet"). Other errors get a general message.
 async function toFailure(response: Response | null): Promise<Failure> {
   if (!response) {
     return { ok: false, error: connectionError };
   }
 
-  if ([400, 401, 403, 409].includes(response.status)) {
+  if ([400, 401, 409].includes(response.status)) {
     const body: ErrorResponse = await response.json();
 
     return {
@@ -71,12 +71,7 @@ export async function login(input: LoginInput): Promise<LoginResult> {
   const response = await postJson("auth/login", input);
 
   if (!response?.ok) {
-    const failure = await toFailure(response);
-
-    // The backend only answers 403 here when the email isn't verified
-    return response?.status === 403
-      ? { ...failure, isUnverified: true }
-      : failure;
+    return toFailure(response);
   }
 
   return { ok: true, data: await response.json() };
@@ -103,7 +98,6 @@ const createUserFieldErrors: Record<
   },
 };
 
-// The backend emails a verification link. The user can't log in before using it.
 export async function createUser(input: CreateUserInput): Promise<CreateUserResult> {
   const response = await postJson("users", input);
 
@@ -115,14 +109,6 @@ export async function createUser(input: CreateUserInput): Promise<CreateUserResu
 
   // Any other error keeps its message and has no field
   return { ...failure, ...createUserFieldErrors[failure.error] };
-}
-
-// Sends a new link, which replaces the old one. Like forgot-password, the
-// answer doesn't tell whether an email was sent.
-export async function resendVerification(email: string): Promise<ActionResult> {
-  const response = await postJson("auth/resend-verification", { email });
-
-  return response?.ok ? { ok: true } : toFailure(response);
 }
 
 // The backend answers the same whether or not the email has an account,
